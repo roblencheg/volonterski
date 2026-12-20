@@ -1,0 +1,377 @@
+blueprint:
+  name: "Протечки воды • Telegram"
+  description: >-
+    Добавьте до 32 разных датчиков. Для каждого выберите сущность протечки
+    и напишите, что показать в Telegram. Не добавляйте один датчик дважды.
+    Для следующих 32 создайте ещё одну автоматизацию. Проверка через
+    «Выполнить действия» покажет выбранные названия и текущие состояния.
+  domain: automation
+  source_url: https://github.com/roblencheg/volonterski/blob/main/blueprints/automation/water_leak_telegram.yaml
+  input:
+    points:
+      name: Датчики протечки
+      description: "От 1 до 32 записей. Укажите место, например «Кухня — под мойкой»."
+      selector:
+        object:
+          multiple: true
+          label_field: place
+          description_field: sensor
+          fields:
+            sensor:
+              label: Датчик протечки
+              required: true
+              selector:
+                entity:
+                  filter:
+                    - domain: binary_sensor
+                      device_class: moisture
+            place:
+              label: Название для Telegram
+              required: true
+              selector:
+                text: {}
+            battery:
+              label: Заряд батареи в процентах (необязательно)
+              selector:
+                entity:
+                  filter:
+                    - domain: sensor
+                      device_class: battery
+    recipient:
+      name: Получатель в Telegram
+      selector:
+        entity:
+          filter:
+            - domain: notify
+              integration: telegram_bot
+    cleared:
+      name: Сообщать, когда датчик снова сухой
+      default: true
+      selector:
+        boolean: {}
+    minutes:
+      name: Интервал напоминаний о воде
+      description: "0 — отправить только первое сообщение."
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          step: 1
+          mode: box
+          unit_of_measurement: мин
+    health:
+      name: Проверять доступность и заряд ежедневно в 10 утра
+      description: >-
+        По местному времени Home Assistant. Сообщение придёт только при проблеме.
+        Заряд проверяется для указанных датчиков батареи при значении 20% и ниже.
+      default: false
+      selector:
+        boolean: {}
+
+trigger_variables:
+  leak_points: !input points
+
+variables:
+  rows: !input points
+  send_clear: !input cleared
+  interval_min: !input minutes
+  check_health: !input health
+
+triggers:
+  - trigger: homeassistant
+    event: start
+    id: startup
+  - trigger: time
+    at: "10:00:00"
+    id: daily
+    enabled: !input health
+  # Each template subscribes to one entity. Empty slots read no states.
+  - trigger: template
+    id: "on_0"
+    value_template: "{{ leak_points | count > 0 and is_state(leak_points[0].sensor, 'on') }}"
+  - trigger: template
+    id: "off_0"
+    value_template: "{{ leak_points | count > 0 and is_state(leak_points[0].sensor, 'off') }}"
+  - trigger: template
+    id: "on_1"
+    value_template: "{{ leak_points | count > 1 and is_state(leak_points[1].sensor, 'on') }}"
+  - trigger: template
+    id: "off_1"
+    value_template: "{{ leak_points | count > 1 and is_state(leak_points[1].sensor, 'off') }}"
+  - trigger: template
+    id: "on_2"
+    value_template: "{{ leak_points | count > 2 and is_state(leak_points[2].sensor, 'on') }}"
+  - trigger: template
+    id: "off_2"
+    value_template: "{{ leak_points | count > 2 and is_state(leak_points[2].sensor, 'off') }}"
+  - trigger: template
+    id: "on_3"
+    value_template: "{{ leak_points | count > 3 and is_state(leak_points[3].sensor, 'on') }}"
+  - trigger: template
+    id: "off_3"
+    value_template: "{{ leak_points | count > 3 and is_state(leak_points[3].sensor, 'off') }}"
+  - trigger: template
+    id: "on_4"
+    value_template: "{{ leak_points | count > 4 and is_state(leak_points[4].sensor, 'on') }}"
+  - trigger: template
+    id: "off_4"
+    value_template: "{{ leak_points | count > 4 and is_state(leak_points[4].sensor, 'off') }}"
+  - trigger: template
+    id: "on_5"
+    value_template: "{{ leak_points | count > 5 and is_state(leak_points[5].sensor, 'on') }}"
+  - trigger: template
+    id: "off_5"
+    value_template: "{{ leak_points | count > 5 and is_state(leak_points[5].sensor, 'off') }}"
+  - trigger: template
+    id: "on_6"
+    value_template: "{{ leak_points | count > 6 and is_state(leak_points[6].sensor, 'on') }}"
+  - trigger: template
+    id: "off_6"
+    value_template: "{{ leak_points | count > 6 and is_state(leak_points[6].sensor, 'off') }}"
+  - trigger: template
+    id: "on_7"
+    value_template: "{{ leak_points | count > 7 and is_state(leak_points[7].sensor, 'on') }}"
+  - trigger: template
+    id: "off_7"
+    value_template: "{{ leak_points | count > 7 and is_state(leak_points[7].sensor, 'off') }}"
+  - trigger: template
+    id: "on_8"
+    value_template: "{{ leak_points | count > 8 and is_state(leak_points[8].sensor, 'on') }}"
+  - trigger: template
+    id: "off_8"
+    value_template: "{{ leak_points | count > 8 and is_state(leak_points[8].sensor, 'off') }}"
+  - trigger: template
+    id: "on_9"
+    value_template: "{{ leak_points | count > 9 and is_state(leak_points[9].sensor, 'on') }}"
+  - trigger: template
+    id: "off_9"
+    value_template: "{{ leak_points | count > 9 and is_state(leak_points[9].sensor, 'off') }}"
+  - trigger: template
+    id: "on_10"
+    value_template: "{{ leak_points | count > 10 and is_state(leak_points[10].sensor, 'on') }}"
+  - trigger: template
+    id: "off_10"
+    value_template: "{{ leak_points | count > 10 and is_state(leak_points[10].sensor, 'off') }}"
+  - trigger: template
+    id: "on_11"
+    value_template: "{{ leak_points | count > 11 and is_state(leak_points[11].sensor, 'on') }}"
+  - trigger: template
+    id: "off_11"
+    value_template: "{{ leak_points | count > 11 and is_state(leak_points[11].sensor, 'off') }}"
+  - trigger: template
+    id: "on_12"
+    value_template: "{{ leak_points | count > 12 and is_state(leak_points[12].sensor, 'on') }}"
+  - trigger: template
+    id: "off_12"
+    value_template: "{{ leak_points | count > 12 and is_state(leak_points[12].sensor, 'off') }}"
+  - trigger: template
+    id: "on_13"
+    value_template: "{{ leak_points | count > 13 and is_state(leak_points[13].sensor, 'on') }}"
+  - trigger: template
+    id: "off_13"
+    value_template: "{{ leak_points | count > 13 and is_state(leak_points[13].sensor, 'off') }}"
+  - trigger: template
+    id: "on_14"
+    value_template: "{{ leak_points | count > 14 and is_state(leak_points[14].sensor, 'on') }}"
+  - trigger: template
+    id: "off_14"
+    value_template: "{{ leak_points | count > 14 and is_state(leak_points[14].sensor, 'off') }}"
+  - trigger: template
+    id: "on_15"
+    value_template: "{{ leak_points | count > 15 and is_state(leak_points[15].sensor, 'on') }}"
+  - trigger: template
+    id: "off_15"
+    value_template: "{{ leak_points | count > 15 and is_state(leak_points[15].sensor, 'off') }}"
+  - trigger: template
+    id: "on_16"
+    value_template: "{{ leak_points | count > 16 and is_state(leak_points[16].sensor, 'on') }}"
+  - trigger: template
+    id: "off_16"
+    value_template: "{{ leak_points | count > 16 and is_state(leak_points[16].sensor, 'off') }}"
+  - trigger: template
+    id: "on_17"
+    value_template: "{{ leak_points | count > 17 and is_state(leak_points[17].sensor, 'on') }}"
+  - trigger: template
+    id: "off_17"
+    value_template: "{{ leak_points | count > 17 and is_state(leak_points[17].sensor, 'off') }}"
+  - trigger: template
+    id: "on_18"
+    value_template: "{{ leak_points | count > 18 and is_state(leak_points[18].sensor, 'on') }}"
+  - trigger: template
+    id: "off_18"
+    value_template: "{{ leak_points | count > 18 and is_state(leak_points[18].sensor, 'off') }}"
+  - trigger: template
+    id: "on_19"
+    value_template: "{{ leak_points | count > 19 and is_state(leak_points[19].sensor, 'on') }}"
+  - trigger: template
+    id: "off_19"
+    value_template: "{{ leak_points | count > 19 and is_state(leak_points[19].sensor, 'off') }}"
+  - trigger: template
+    id: "on_20"
+    value_template: "{{ leak_points | count > 20 and is_state(leak_points[20].sensor, 'on') }}"
+  - trigger: template
+    id: "off_20"
+    value_template: "{{ leak_points | count > 20 and is_state(leak_points[20].sensor, 'off') }}"
+  - trigger: template
+    id: "on_21"
+    value_template: "{{ leak_points | count > 21 and is_state(leak_points[21].sensor, 'on') }}"
+  - trigger: template
+    id: "off_21"
+    value_template: "{{ leak_points | count > 21 and is_state(leak_points[21].sensor, 'off') }}"
+  - trigger: template
+    id: "on_22"
+    value_template: "{{ leak_points | count > 22 and is_state(leak_points[22].sensor, 'on') }}"
+  - trigger: template
+    id: "off_22"
+    value_template: "{{ leak_points | count > 22 and is_state(leak_points[22].sensor, 'off') }}"
+  - trigger: template
+    id: "on_23"
+    value_template: "{{ leak_points | count > 23 and is_state(leak_points[23].sensor, 'on') }}"
+  - trigger: template
+    id: "off_23"
+    value_template: "{{ leak_points | count > 23 and is_state(leak_points[23].sensor, 'off') }}"
+  - trigger: template
+    id: "on_24"
+    value_template: "{{ leak_points | count > 24 and is_state(leak_points[24].sensor, 'on') }}"
+  - trigger: template
+    id: "off_24"
+    value_template: "{{ leak_points | count > 24 and is_state(leak_points[24].sensor, 'off') }}"
+  - trigger: template
+    id: "on_25"
+    value_template: "{{ leak_points | count > 25 and is_state(leak_points[25].sensor, 'on') }}"
+  - trigger: template
+    id: "off_25"
+    value_template: "{{ leak_points | count > 25 and is_state(leak_points[25].sensor, 'off') }}"
+  - trigger: template
+    id: "on_26"
+    value_template: "{{ leak_points | count > 26 and is_state(leak_points[26].sensor, 'on') }}"
+  - trigger: template
+    id: "off_26"
+    value_template: "{{ leak_points | count > 26 and is_state(leak_points[26].sensor, 'off') }}"
+  - trigger: template
+    id: "on_27"
+    value_template: "{{ leak_points | count > 27 and is_state(leak_points[27].sensor, 'on') }}"
+  - trigger: template
+    id: "off_27"
+    value_template: "{{ leak_points | count > 27 and is_state(leak_points[27].sensor, 'off') }}"
+  - trigger: template
+    id: "on_28"
+    value_template: "{{ leak_points | count > 28 and is_state(leak_points[28].sensor, 'on') }}"
+  - trigger: template
+    id: "off_28"
+    value_template: "{{ leak_points | count > 28 and is_state(leak_points[28].sensor, 'off') }}"
+  - trigger: template
+    id: "on_29"
+    value_template: "{{ leak_points | count > 29 and is_state(leak_points[29].sensor, 'on') }}"
+  - trigger: template
+    id: "off_29"
+    value_template: "{{ leak_points | count > 29 and is_state(leak_points[29].sensor, 'off') }}"
+  - trigger: template
+    id: "on_30"
+    value_template: "{{ leak_points | count > 30 and is_state(leak_points[30].sensor, 'on') }}"
+  - trigger: template
+    id: "off_30"
+    value_template: "{{ leak_points | count > 30 and is_state(leak_points[30].sensor, 'off') }}"
+  - trigger: template
+    id: "on_31"
+    value_template: "{{ leak_points | count > 31 and is_state(leak_points[31].sensor, 'on') }}"
+  - trigger: template
+    id: "off_31"
+    value_template: "{{ leak_points | count > 31 and is_state(leak_points[31].sensor, 'off') }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id != 'daily' or check_health }}"
+
+actions:
+  - variables:
+      event_key: "{{ trigger.id | default('test') if trigger is defined else 'test' }}"
+  - if:
+      - condition: template
+        value_template: "{{ rows | count > 32 or rows | count == 0 or rows | map(attribute='sensor') | unique | list | count != rows | count }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          title: Проверьте список датчиков протечки
+          message: >-
+            Укажите от 1 до 32 разных датчиков. Записи после 32-й не отслеживаются.
+            Удалите повторы и перенесите лишние датчики в другую автоматизацию.
+          notification_id: "{{ this.entity_id | replace('.', '_') }}_config"
+  - choose:
+      - conditions: "{{ event_key in ['test', 'daily', 'startup'] }}"
+        sequence:
+          - variables:
+              report: |-
+                {%- set ns = namespace(lines=[]) -%}
+                {%- for row in rows[:32] -%}
+                  {%- set st = states(row.sensor) -%}
+                  {%- set name = row.place | trim or row.sensor -%}
+                  {%- set bat = row.battery | default('', true) -%}
+                  {%- if event_key == 'test' -%}
+                    {%- set ns.lines = ns.lines + [name ~ ' — ' ~ {'on':'💧 вода','off':'сухо'}.get(st,'нет данных')] -%}
+                  {%- elif st == 'on' -%}
+                    {%- set ns.lines = ns.lines + ['🆘 Вода — ' ~ name] -%}
+                  {%- elif event_key == 'daily' and st != 'off' -%}
+                    {%- set ns.lines = ns.lines + ['⚠️ Нет данных — ' ~ name] -%}
+                  {%- endif -%}
+                  {%- if event_key == 'daily' and bat and is_number(states(bat)) and states(bat) | float(100) <= 20 -%}
+                    {%- set ns.lines = ns.lines + ['🪫 ' ~ name ~ ' — ' ~ states(bat) ~ '%'] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {{ ns.lines | join('\n') }}
+          - condition: template
+            value_template: "{{ report | length > 0 }}"
+          - action: telegram_bot.send_message
+            data:
+              entity_id:
+                - !input recipient
+              parse_mode: plain_text
+              message: |-
+                {{ {'test':'🧪 Проверка датчиков', 'daily':'Проверка воды и батарей', 'startup':'💧 Вода при запуске Home Assistant'}[event_key] }}
+                {{ report }}
+    default:
+      - variables:
+          point: "{{ rows[event_key.split('_')[1] | int] }}"
+      - variables:
+          location_name: "{{ point.place | trim or point.sensor }}"
+      - if:
+          - condition: template
+            value_template: "{{ event_key.startswith('off_') }}"
+        then:
+          - condition: template
+            value_template: "{{ send_clear and trigger.from_state is not none and trigger.from_state.state == 'on' }}"
+          - action: telegram_bot.send_message
+            data:
+              entity_id:
+                - !input recipient
+              parse_mode: plain_text
+              message: |-
+                ✅ Датчик снова сухой
+                📍 {{ location_name }}
+                🕐 {{ now().strftime('%d.%m.%Y %H:%M:%S') }}
+        else:
+          - repeat:
+              sequence:
+                - action: telegram_bot.send_message
+                  continue_on_error: true
+                  data:
+                    entity_id:
+                      - !input recipient
+                    parse_mode: plain_text
+                    message: |-
+                      {{ '🆘💧 У нас протечка!' if repeat.first else '🆘💧 Датчик всё ещё в воде!' }}
+                      📍 {{ location_name }}
+                      🕐 {{ now().strftime('%d.%m.%Y %H:%M:%S') }}
+                - if:
+                    - condition: template
+                      value_template: "{{ interval_min | int > 0 }}"
+                  then:
+                    - wait_template: "{{ not is_state(point.sensor, 'on') or states[point.sensor].last_changed != trigger.to_state.last_changed }}"
+                      timeout:
+                        minutes: !input minutes
+              until:
+                - condition: template
+                  value_template: "{{ interval_min | int == 0 or not is_state(point.sensor, 'on') or states[point.sensor].last_changed != trigger.to_state.last_changed }}"
+mode: parallel
+max: 80
